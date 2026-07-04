@@ -26,9 +26,9 @@ public class SensorNode implements SensorDataSubscriber {
         this.id = UUID.randomUUID().toString();
         this.snapshot = new SensorDataSnapShot(id);
         this.sensors = List.of(
-                new SpO2Sensor(getSensorId(),this, scheduler),
-                new TemperatureSensor(getSensorId(), this, scheduler),
-                new HeartRateSensor(getSensorId(), this, scheduler)
+                new SpO2Sensor(getNodeId(),this, scheduler),
+                new TemperatureSensor(getNodeId(), this, scheduler),
+                new HeartRateSensor(getNodeId(), this, scheduler)
         );
 
     }
@@ -45,7 +45,7 @@ public class SensorNode implements SensorDataSubscriber {
         }
     }
 
-    public String getSensorId() {
+    public String getNodeId() {
         return id;
     }
 

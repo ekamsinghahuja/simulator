@@ -1,10 +1,10 @@
 package com.sensor.simulator.service.simulator;
 
 import com.sensor.simulator.mqtt.MqttPublisher;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
@@ -22,26 +22,44 @@ public class SimulatorService {
         this.publisher = publisher;
     }
 
-    @EventListener(ApplicationReadyEvent.class)
-    public void init() {
-        for (int i = 0; i < 3000; i++) {
-            createSensorNode();
-        }
-        start();
-        System.out.println("Started 3000 nodes");
-    }
-
     public String createSensorNode() {
         SensorNode node = new SensorNode(publisher, scheduler);
-        sensors.put(node.getSensorId(), node);
-        return node.getSensorId();
+        sensors.put(node.getNodeId(), node);
+        return node.getNodeId();
     }
 
-    public void start() {
+    public List<String> createNodes(int count) {
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            ids.add(createSensorNode());
+        }
+
+        return ids;
+    }
+
+    public void startAll() {
         sensors.values().forEach(SensorNode::start);
     }
 
-    public void stop() {
+    public void stopAll() {
         sensors.values().forEach(SensorNode::stop);
+    }
+
+    public void startNode(String id) {
+        SensorNode node = sensors.get(id);
+        if (node != null) {
+            node.start();
+        }
+    }
+
+    public void stopNode(String id) {
+        SensorNode node = sensors.get(id);
+        if (node != null) {
+            node.stop();
+        }
+    }
+
+    public int count() {
+        return sensors.size();
     }
 }
